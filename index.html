@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Игра: Учим Цифры и Буквы</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            user-select: none;
+            touch-action: manipulation;
+            padding: 10px;
+            transform: scale(0.55);
+            transform-origin: center top;
+            height: 180vh;
+        }
+
+        /* Экран старта */
+        #start-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+            text-align: center;
+        }
+
+        #start-screen h1 {
+            font-size: 4rem;
+            color: white;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+        }
+
+        #start-screen p {
+            font-size: 1.5rem;
+            color: rgba(255,255,255,0.9);
+            margin-bottom: 40px;
+            max-width: 500px;
+        }
+
+        #start-btn {
+            padding: 15px 40px;
+            font-size: 2rem;
+            background: linear-gradient(to bottom, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            transition: transform 0.2s, box-shadow 0.2s;
+            animation: pulse 2s infinite;
+        }
+
+        #start-btn:active {
+            transform: scale(0.95);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* Интерфейс игры */
+        #game-ui {
+            display: none;
+            width: 100%;
+            max-width: 800px;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 10px;
+        }
+
+        /* Переключатель Цифры/Буквы */
+        .content-toggle {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .content-btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            background: rgba(255,255,255,0.8);
+            color: #555;
+            transition: all 0.2s;
+            font-weight: bold;
+        }
+
+        .content-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            padding: 10px 15px;
+            background: rgba(255,255,255,0.9);
+            border-radius: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .back-btn {
+            padding: 8px 20px;
+            font-size: 1.1rem;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5253 100%);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            transition: all 0.2s;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .back-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+        }
+
+        .back-btn:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .score-box {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #ff9f43;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .timer-box {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #ff6b6b;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .music-toggle {
+            font-size: 1.1rem;
+            cursor: pointer;
+            background: rgba(255,255,255,0.8);
+            padding: 5px 12px;
+            border-radius: 15px;
+            user-select: none;
+            transition: background 0.2s;
+        }
+
+        .music-toggle:hover {
+            background: rgba(255,255,255,1);
+        }
+
+        h1 {
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            margin: 5px 0 15px 0;
+            font-size: 2.5rem;
+            text-align: center;
+        }
+
+        /* Выбор режима */
+        .mode-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 15px;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .mode-btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            background: rgba(255,255,255,0.8);
+            color: #555;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .mode-btn:hover {
+            background: rgba(255,255,255,1);
+            transform: translateY(-2px);
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        /* Область задания */
+        #task-area {
+            background-color: white;
+            padding: 30px;
+            border-radius: 25px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            text-align: center;
+            width: 100%;
+            border: 5px solid #4ecdc4;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 20px;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #task-text {
+            font-size: 1.5rem;
+            color: #555;
+            margin-bottom: 10px;
+        }
+
+        #target-item {
+            font-size: 8rem;
+            color: #ff6b6b;
+            font-weight: bold;
+            line-height: 1;
+            transition: all 0.3s;
+        }
+
+        #task-hint {
+            font-size: 1.2rem;
+            color: #888;
+            margin-top: 10px;
+            font-style: italic;
+        }
+
+        /* Прогресс букв */
+        .letter-progress {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .progress-nav-btn {
+            padding: 8px 15px;
+            font-size: 1rem;
+            background: rgba(255,255,255,0.8);
+            color: #555;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .progress-nav-btn:hover {
+            background: rgba(255,255,255,1);
+        }
+
+        .progress-nav-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .progress-indicator {
+            font-size: 1rem;
+            color: #555;
+            font-weight: bold;
+        }
+
+        /* Сетка для букв (2x2 = 4 буквы) */
+        .alphabet-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            width: 100%;
+            max-width: 400px;
+            padding: 10px;
+        }
+
+        /* Сетка для цифр (3 колонки) */
+        .numpad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            width: 100%;
+            max-width: 450px;
+            padding: 10px;
+        }
+
+        .item-btn {
+            width: 100%;
+            aspect-ratio: 1;
+            font-size: 4rem;
+            border: none;
+            border-radius: 20px;
+            background-color: #ffe66d;
+            color: #333;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #e6c200;
+            transition: all 0.1s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .item-btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 0 0 #e6c200;
+        }
+
+        /* Цвета кнопок - цифры */
+        .numpad .item-btn:nth-child(3n+1) {
+            background: linear-gradient(135deg, #ff9ff3 0%, #f368e0 100%);
+            box-shadow: 0 6px 0 #c445b0;
+            color: white;
+        }
+        .numpad .item-btn:nth-child(3n+1):active { box-shadow: 0 0 0 #c445b0; }
+
+        .numpad .item-btn:nth-child(3n+2) {
+            background: linear-gradient(135deg, #54a0ff 0%, #2e86de 100%);
+            box-shadow: 0 6px 0 #1e5a9e;
+            color: white;
+        }
+        .numpad .item-btn:nth-child(3n+2):active { box-shadow: 0 0 0 #1e5a9e; }
+
+        .numpad .item-btn:nth-child(3n+3) {
+            background: linear-gradient(135deg, #5f27cd 0%, #341f97 100%);
+            box-shadow: 0 6px 0 #1e1257;
+            color: white;
+        }
+        .numpad .item-btn:nth-child(3n+3):active { box-shadow: 0 0 0 #1e1257; }
+
+        /* Цвета кнопок - буквы */
+        .alphabet-grid .item-btn {
+            background: linear-gradient(135deg, #1dd1a1 0%, #10ac84 100%);
+            box-shadow: 0 6px 0 #0d7f62;
+            color: white;
+            font-size: 4.5rem;
+        }
+        .alphabet-grid .item-btn:active { box-shadow: 0 0 0 #0d7f62; }
+
+        /* Анимации */
+        .success-anim {
+            animation: pop 0.3s ease !important;
+            filter: brightness(1.3) !important;
+        }
+
+        .error-anim {
+            animation: shake 0.4s ease !important;
+            filter: brightness(0.7) !important;
+        }
+
+        @keyframes pop {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+
+        /* Конфетти */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background-color: #f00;
+            animation: fall linear forwards;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* Прогресс бар */
+        .progress-container {
+            width: 100%;
+            height: 10px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 5px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #1dd1a1, #10ac84);
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        /* Адаптация */
+        @media (max-width: 480px) {
+            .alphabet-grid {
+                gap: 15px;
+                max-width: 350px;
+            }
+            .item-btn {
+                font-size: 3.5rem;
+            }
+            .back-btn {
+                padding: 6px 15px;
+                font-size: 1rem;
+            }
+        }
+
+        @media (max-height: 500px) and (orientation: landscape) {
+            #game-ui {
+                justify-content: center;
+            }
+            #task-area {
+                min-height: 150px;
+                margin-bottom: 10px;
+                padding: 20px;
+            }
+            #target-item {
+                font-size: 6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Экран приветствия -->
+    <div id="start-screen">
+        <h1>🎓 Учимся Играя</h1>
+        <p>Цифры и Буквы в игровой форме!<br>5 режимов для каждого раздела</p>
+        <button id="start-btn" onclick="startGame()">▶ НАЧАТЬ ИГРУ</button>
+    </div>
+
+    <!-- Интерфейс игры -->
+    <div id="game-ui">
+        <!-- Переключатель Цифры/Буквы -->
+        <div class="content-toggle">
+            <button class="content-btn active" id="btn-numbers" onclick="setContent('numbers')">🔢 Цифры</button>
+            <button class="content-btn" id="btn-letters" onclick="setContent('letters')">🔤 Буквы</button>
+        </div>
+
+        <div class="header">
+            <div class="header-left">
+                <button class="back-btn" onclick="goBack()">⬅ Назад</button>
+                <div class="score-box">⭐ <span id="score">0</span></div>
+            </div>
+            <div class="header-right">
+                <div class="timer-box" id="timer-container" style="display: none;">⏱️ <span id="timer">30</span></div>
+                <div class="music-toggle" onclick="toggleMusic()">🎵 <span id="music-status">ВКЛ</span></div>
+            </div>
+        </div>
+
+        <h1 id="game-title">Цифры</h1>
+
+        <div class="mode-controls">
+            <button class="mode-btn active" data-mode="speak" onclick="setMode('speak')">🗣️ Называй</button>
+            <button class="mode-btn" data-mode="find" onclick="setMode('find')">🎯 Найди</button>
+            <button class="mode-btn" data-mode="listen" onclick="setMode('listen')">👂 На слух</button>
+            <button class="mode-btn" data-mode="speed" onclick="setMode('speed')">⏱️ Скорость</button>
+            <button class="mode-btn" data-mode="compare" onclick="setMode('compare')" id="compare-btn">🔢 Сравнение</button>
+        </div>
+
+        <div id="task-area">
+            <div id="task-text">Нажми на любую цифру!</div>
+            <span id="target-item">?</span>
+            <div id="task-hint"></div>
+            <div class="progress-container" id="progress-container" style="display: none;">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+        </div>
+
+        <!-- Прогресс букв -->
+        <div class="letter-progress" id="letter-progress" style="display: none;">
+            <button class="progress-nav-btn" id="prev-letters" onclick="changeLetterGroup(-1)">⬅</button>
+            <span class="progress-indicator" id="letter-group-indicator">1-4 из 33</span>
+            <button class="progress-nav-btn" id="next-letters" onclick="changeLetterGroup(1)">➡</button>
+        </div>
+
+        <!-- Сетка для цифр -->
+        <div class="numpad" id="numpad">
+            <button class="item-btn" data-value="1">1</button>
+            <button class="item-btn" data-value="2">2</button>
+            <button class="item-btn" data-value="3">3</button>
+            <button class="item-btn" data-value="4">4</button>
+            <button class="item-btn" data-value="5">5</button>
+            <button class="item-btn" data-value="6">6</button>
+            <button class="item-btn" data-value="7">7</button>
+            <button class="item-btn" data-value="8">8</button>
+            <button class="item-btn" data-value="9">9</button>
+            <button class="item-btn" style="grid-column: 2;" data-value="0">0</button>
+        </div>
+
+        <!-- Сетка для букв (4 буквы) -->
+        <div class="alphabet-grid" id="alphabet-grid" style="display: none;">
+            <!-- Буквы будут добавлены через JS -->
+        </div>
+    </div>
+
+    <script>
+        // === ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ ===
+        let currentContent = 'numbers';
+        let currentMode = 'speak';
+        let currentTarget = '';
+        let secondItem = '';
+        let score = 0;
+        let isMusicOn = true;
+        let audioCtx = null;
+        let bgmInterval;
+        let isGameRunning = false;
+        let audioInitialized = false;
+        
+        let speedScore = 0;
+        let speedTarget = 10;
+        let speedTimer = 30;
+        let speedInterval;
+
+        // Прогресс букв
+        let currentLetterGroup = 0;
+        const lettersPerGroup = 4;
+
+        const synth = window.speechSynthesis;
+        let voices = [];
+        let voicesLoaded = false;
+
+        const alphabet = 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ'.split('');
+
+        const letterNames = {
+            'А': 'А', 'Б': 'Бэ', 'В': 'Вэ', 'Г': 'Гэ', 'Д': 'Дэ', 'Е': 'Е', 'Ё': 'Ё',
+            'Ж': 'Жэ', 'З': 'Зэ', 'И': 'И', 'Й': 'Йи', 'К': 'Ка', 'Л': 'Эль', 'М': 'Эм',
+            'Н': 'Эн', 'О': 'О', 'П': 'Пэ', 'Р': 'Эр', 'С': 'Эс', 'Т': 'Тэ', 'У': 'У',
+            'Ф': 'Эф', 'Х': 'Ха', 'Ц': 'Цэ', 'Ч': 'Чэ', 'Ш': 'Ша', 'Щ': 'Ща',
+            'Ъ': 'Твёрдый знак', 'Ы': 'Ы', 'Ь': 'Мягкий знак', 'Э': 'Э', 'Ю': 'Ю', 'Я': 'Я'
+        };
+
+        // === АУДИО СИСТЕМА ===
+        function initAudio() {
+            if (audioInitialized) return;
+            
+            try {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+                audioInitialized = true;
+                console.log('Audio initialized');
+            } catch(e) {
+                console.error('Audio init failed:', e);
+            }
+        }
+
+        function ensureAudioReady() {
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().then(() => {
+                    console.log('Audio resumed');
+                }).catch(e => {
+                    console.error('Audio resume failed:', e);
+                });
+            }
+        }
+
+        function playTone(freq, type, duration, time = 0) {
+            if (!audioCtx) return;
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime + time);
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime + time);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + time + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(audioCtx.currentTime + time);
+                osc.stop(audioCtx.currentTime + time + duration);
+            } catch(e) {
+                console.error('Tone error:', e);
+            }
+        }
+
+        function startBackgroundMusic() {
+            if (!isMusicOn) return;
+            const notes = [261.63, 329.63, 392.00, 523.25, 392.00, 329.63];
+            let noteIndex = 0;
+            
+            const playNextNote = () => {
+                if (!isMusicOn || !isGameRunning) return;
+                playTone(notes[noteIndex], 'sine', 0.4);
+                noteIndex = (noteIndex + 1) % notes.length;
+            };
+
+            playNextNote();
+            bgmInterval = setInterval(playNextNote, 500);
+        }
+
+        function stopBackgroundMusic() {
+            clearInterval(bgmInterval);
+        }
+
+        function toggleMusic() {
+            isMusicOn = !isMusicOn;
+            document.getElementById('music-status').innerText = isMusicOn ? "ВКЛ" : "ВЫКЛ";
+            if (isMusicOn && isGameRunning) startBackgroundMusic();
+            else stopBackgroundMusic();
+        }
+
+        function playSuccessSound() {
+            playTone(523.25, 'triangle', 0.2, 0);
+            playTone(659.25, 'triangle', 0.2, 0.1);
+            playTone(783.99, 'triangle', 0.4, 0.2);
+        }
+
+        function playErrorSound() {
+            playTone(200, 'sawtooth', 0.2, 0);
+            playTone(180, 'sawtooth', 0.2, 0.15);
+        }
+
+        function playTimerSound() {
+            playTone(880, 'square', 0.1, 0);
+        }
+
+        // === РЕЧЬ ===
+        function loadVoices() {
+            voices = synth.getVoices();
+            voicesLoaded = voices.length > 0;
+            console.log('Voices loaded:', voices.length);
+        }
+        
+        if (speechSynthesis.onvoiceschanged !== undefined) {
+            speechSynthesis.onvoiceschanged = loadVoices;
+        }
+        
+        // Load voices multiple times to ensure they're ready
+        loadVoices();
+        setTimeout(loadVoices, 100);
+        setTimeout(loadVoices, 500);
+        setTimeout(loadVoices, 1000);
+
+        function speak(text, callback) {
+            if (!text) return;
+            
+            // Cancel any ongoing speech
+            synth.cancel();
+            
+            const utterThis = new SpeechSynthesisUtterance(text);
+            utterThis.lang = 'ru-RU';
+            utterThis.rate = 0.95;
+            utterThis.pitch = 1.1;
+            utterThis.volume = 1.0;
+            
+            // Try to find Russian voice
+            const ruVoice = voices.find(voice => voice.lang.includes('ru') || voice.lang.includes('RU'));
+            if (ruVoice) {
+                utterThis.voice = ruVoice;
+            }
+            
+            utterThis.onend = () => {
+                if (callback) callback();
+            };
+            
+            utterThis.onerror = (e) => {
+                console.error('Speech error:', e);
+                if (callback) callback();
+            };
+            
+            try {
+                synth.speak(utterThis);
+                console.log('Speaking:', text);
+            } catch(e) {
+                console.error('Speak error:', e);
+            }
+        }
+
+        // === ВИЗУАЛЬНЫЕ ЭФФЕКТЫ ===
+        function createConfetti() {
+            const colors = ['#ff9ff3', '#54a0ff', '#5f27cd', '#1dd1a1', '#ffe66d', '#ff6b6b'];
+            const count = window.innerWidth < 480 ? 20 : 40;
+            
+            for (let i = 0; i < count; i++) {
+                const confetti = document.createElement('div');
+                confetti.classList.add('confetti');
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.top = -10 + 'px';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDuration = (Math.random() * 2 + 1) + 's';
+                confetti.style.width = (Math.random() * 8 + 6) + 'px';
+                confetti.style.height = confetti.style.width;
+                document.body.appendChild(confetti);
+                setTimeout(() => confetti.remove(), 3000);
+            }
+        }
+
+        // === ИНИЦИАЛИЗАЦИЯ БУКВ ===
+        function initAlphabet() {
+            updateLetterGrid();
+        }
+
+        function getCurrentLetterGroup() {
+            const start = currentLetterGroup * lettersPerGroup;
+            const end = Math.min(start + lettersPerGroup, alphabet.length);
+            return alphabet.slice(start, end);
+        }
+
+        function updateLetterGrid() {
+            const grid = document.getElementById('alphabet-grid');
+            grid.innerHTML = '';
+            
+            const currentLetters = getCurrentLetterGroup();
+            currentLetters.forEach(letter => {
+                const btn = document.createElement('button');
+                btn.className = 'item-btn';
+                btn.innerText = letter;
+                btn.setAttribute('data-value', letter);
+                // Add click event directly
+                btn.addEventListener('click', () => {
+                    ensureAudioReady();
+                    handlePress(letter);
+                });
+                grid.appendChild(btn);
+            });
+
+            // Обновляем индикатор прогресса
+            const start = currentLetterGroup * lettersPerGroup + 1;
+            const end = Math.min((currentLetterGroup + 1) * lettersPerGroup, alphabet.length);
+            document.getElementById('letter-group-indicator').innerText = `${start}-${end} из ${alphabet.length}`;
+
+            // Обновляем кнопки навигации
+            document.getElementById('prev-letters').disabled = currentLetterGroup === 0;
+            document.getElementById('next-letters').disabled = end >= alphabet.length;
+        }
+
+        function changeLetterGroup(direction) {
+            const maxGroup = Math.ceil(alphabet.length / lettersPerGroup) - 1;
+            currentLetterGroup += direction;
+            
+            if (currentLetterGroup < 0) currentLetterGroup = 0;
+            if (currentLetterGroup > maxGroup) currentLetterGroup = maxGroup;
+            
+            updateLetterGrid();
+            
+            const currentLetters = getCurrentLetterGroup();
+            speak(`Буквы: ${currentLetters.map(l => letterNames[l]).join(', ')}`);
+        }
+
+        // === ИНИЦИАЛИЗАЦИЯ КНОПОК ЦИФР ===
+        function initNumberButtons() {
+            const buttons = document.querySelectorAll('#numpad .item-btn');
+            buttons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    ensureAudioReady();
+                    const value = btn.getAttribute('data-value');
+                    handlePress(value);
+                });
+            });
+        }
+
+        // === ЛОГИКА ИГРЫ ===
+        function startGame() {
+            initAudio();
+            initAlphabet();
+            initNumberButtons();
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('game-ui').style.display = 'flex';
+            isGameRunning = true;
+            setContent('numbers');
+            startBackgroundMusic();
+            
+            setTimeout(() => {
+                speak("Привет! Выбери что учить: цифры или буквы!");
+            }, 500);
+        }
+
+        // === КНОПКА НАЗАД ===
+        function goBack() {
+            stopBackgroundMusic();
+            if (speedInterval) {
+                clearInterval(speedInterval);
+                speedInterval = null;
+            }
+            
+            isGameRunning = false;
+            
+            document.getElementById('start-screen').style.display = 'flex';
+            document.getElementById('game-ui').style.display = 'none';
+            
+            speak("До свидания! Заходи ещё!");
+        }
+
+        function setContent(content) {
+            currentContent = content;
+            
+            const btnNumbers = document.getElementById('btn-numbers');
+            const btnLetters = document.getElementById('btn-letters');
+            const numpad = document.getElementById('numpad');
+            const alphabetGrid = document.getElementById('alphabet-grid');
+            const letterProgress = document.getElementById('letter-progress');
+            const gameTitle = document.getElementById('game-title');
+            const compareBtn = document.getElementById('compare-btn');
+            const taskText = document.getElementById('task-text');
+
+            if (content === 'numbers') {
+                btnNumbers.classList.add('active');
+                btnLetters.classList.remove('active');
+                numpad.style.display = 'grid';
+                alphabetGrid.style.display = 'none';
+                letterProgress.style.display = 'none';
+                gameTitle.innerText = 'Цифры';
+                compareBtn.style.display = 'block';
+                compareBtn.innerText = '🔢 Сравнение';
+                taskText.innerText = 'Нажми на любую цифру!';
+            } else {
+                btnNumbers.classList.remove('active');
+                btnLetters.classList.add('active');
+                numpad.style.display = 'none';
+                alphabetGrid.style.display = 'grid';
+                letterProgress.style.display = 'flex';
+                gameTitle.innerText = 'Буквы';
+                compareBtn.style.display = 'none';
+                taskText.innerText = 'Нажми на любую букву!';
+                currentLetterGroup = 0;
+                updateLetterGrid();
+            }
+
+            document.getElementById('target-item').innerText = content === 'numbers' ? '?' : '?';
+            setMode('speak');
+        }
+
+        function setMode(mode) {
+            if (speedInterval) {
+                clearInterval(speedInterval);
+                speedInterval = null;
+            }
+            
+            currentMode = mode;
+            
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.mode === mode) {
+                    btn.classList.add('active');
+                }
+            });
+
+            const taskText = document.getElementById('task-text');
+            const targetItem = document.getElementById('target-item');
+            const taskHint = document.getElementById('task-hint');
+            const taskArea = document.getElementById('task-area');
+            const timerContainer = document.getElementById('timer-container');
+            const progressContainer = document.getElementById('progress-container');
+
+            progressContainer.style.display = 'none';
+            timerContainer.style.display = 'none';
+            taskHint.innerText = '';
+
+            const itemType = currentContent === 'numbers' ? 'цифру' : 'букву';
+
+            switch(mode) {
+                case 'speak':
+                    taskText.innerText = `Нажми на ${itemType}!`;
+                    targetItem.innerText = '?';
+                    taskArea.style.borderColor = '#54a0ff';
+                    taskArea.style.background = 'linear-gradient(135deg, #eaf6ff 0%, #fff 100%)';
+                    break;
+                    
+                case 'find':
+                    taskText.innerText = `Найди ${itemType}:`;
+                    taskArea.style.borderColor = '#ff9ff3';
+                    taskArea.style.background = 'linear-gradient(135deg, #fff0f6 0%, #fff 100%)';
+                    nextTask();
+                    break;
+                    
+                case 'listen':
+                    taskText.innerText = `Послушай и найди:`;
+                    targetItem.innerText = '👂';
+                    taskArea.style.borderColor = '#5f27cd';
+                    taskArea.style.background = 'linear-gradient(135deg, #f3e5f5 0%, #fff 100%)';
+                    taskHint.innerText = `${itemType} не показана!`;
+                    nextTask();
+                    break;
+                    
+                case 'speed':
+                    taskText.innerText = `Найди 10 ${currentContent === 'numbers' ? 'цифр' : 'букв'} быстрее!`;
+                    targetItem.innerText = '⏱️';
+                    taskArea.style.borderColor = '#1dd1a1';
+                    taskArea.style.background = 'linear-gradient(135deg, #e8f8f5 0%, #fff 100%)';
+                    progressContainer.style.display = 'block';
+                    timerContainer.style.display = 'flex';
+                    startSpeedMode();
+                    break;
+                    
+                case 'compare':
+                    if (currentContent === 'numbers') {
+                        taskText.innerText = 'Какая цифра больше?';
+                        taskArea.style.borderColor = '#ff9f43';
+                        taskArea.style.background = 'linear-gradient(135deg, #fff8e1 0%, #fff 100%)';
+                        nextTask();
+                    } else {
+                        setMode('find');
+                    }
+                    break;
+            }
+        }
+
+        function nextTask() {
+            if (currentContent === 'numbers') {
+                if (currentMode === 'compare') {
+                    do {
+                        currentTarget = Math.floor(Math.random() * 10).toString();
+                        secondItem = Math.floor(Math.random() * 10).toString();
+                    } while (currentTarget === secondItem);
+                    
+                    document.getElementById('target-item').innerText = `${currentTarget} или ${secondItem}?`;
+                    speak(`Что больше: ${currentTarget} или ${secondItem}?`);
+                } else if (currentMode === 'listen') {
+                    currentTarget = Math.floor(Math.random() * 10).toString();
+                    document.getElementById('target-item').innerText = '👂';
+                    setTimeout(() => {
+                        speak(`Найди цифру ${currentTarget}`);
+                    }, 500);
+                } else {
+                    currentTarget = Math.floor(Math.random() * 10).toString();
+                    document.getElementById('target-item').innerText = currentTarget;
+                    speak(`Найди цифру ${currentTarget}`);
+                }
+            } else {
+                const currentLetters = getCurrentLetterGroup();
+                if (currentMode === 'listen') {
+                    currentTarget = currentLetters[Math.floor(Math.random() * currentLetters.length)];
+                    document.getElementById('target-item').innerText = '👂';
+                    setTimeout(() => {
+                        speak(`Найди букву ${letterNames[currentTarget]}`);
+                    }, 500);
+                } else {
+                    currentTarget = currentLetters[Math.floor(Math.random() * currentLetters.length)];
+                    document.getElementById('target-item').innerText = currentTarget;
+                    speak(`Найди букву ${letterNames[currentTarget]}`);
+                }
+            }
+        }
+
+        function startSpeedMode() {
+            speedScore = 0;
+            speedTarget = 10;
+            speedTimer = 30;
+            document.getElementById('score').innerText = '0';
+            document.getElementById('timer').innerText = speedTimer;
+            updateProgressBar();
+            nextTask();
+            
+            speedInterval = setInterval(() => {
+                speedTimer--;
+                document.getElementById('timer').innerText = speedTimer;
+                playTimerSound();
+                
+                if (speedTimer <= 0) {
+                    endSpeedMode();
+                }
+            }, 1000);
+        }
+
+        function updateProgressBar() {
+            const percentage = (speedScore / speedTarget) * 100;
+            document.getElementById('progress-bar').style.width = percentage + '%';
+        }
+
+        function endSpeedMode() {
+            clearInterval(speedInterval);
+            speedInterval = null;
+            isGameRunning = false;
+            
+            createConfetti();
+            playSuccessSound();
+            
+            const itemType = currentContent === 'numbers' ? 'цифр' : 'букв';
+            let message = '';
+            if (speedScore >= speedTarget) {
+                message = `Победа! Ты нашел ${speedScore} ${itemType}!`;
+                score += 50;
+            } else {
+                message = `Время вышло! Ты нашел ${speedScore} из ${speedTarget}.`;
+            }
+            
+            speak(message);
+            document.getElementById('score').innerText = score;
+            document.getElementById('target-item').innerText = '🏁';
+            document.getElementById('task-text').innerText = message;
+            
+            setTimeout(() => {
+                isGameRunning = true;
+                setMode('speed');
+            }, 3000);
+        }
+
+        function handlePress(item) {
+            console.log('Button pressed:', item, 'Mode:', currentMode, 'Content:', currentContent);
+            
+            if (!isGameRunning && currentMode !== 'speak') {
+                console.log('Game not running, ignoring');
+                return;
+            }
+            
+            // Визуальная обратная связь - всегда показываем нажатую букву/цифру
+            document.getElementById('target-item').innerText = item;
+            
+            if (currentMode === 'speak') {
+                const itemType = currentContent === 'numbers' ? 'цифра' : 'буква';
+                document.getElementById('task-text').innerText = `Это ${itemType}:`;
+                
+                // Находим кнопку и добавляем анимацию
+                const buttons = document.querySelectorAll('.item-btn');
+                buttons.forEach(btn => {
+                    if (btn.getAttribute('data-value') === item) {
+                        btn.classList.add('success-anim');
+                        setTimeout(() => btn.classList.remove('success-anim'), 300);
+                    }
+                });
+                
+                if (currentContent === 'numbers') {
+                    playTone(300 + (parseInt(item) * 40), 'sine', 0.2);
+                    speak(item);
+                } else {
+                    const letterName = letterNames[item] || item;
+                    playTone(400 + (alphabet.indexOf(item) * 15), 'sine', 0.2);
+                    console.log('Speaking letter:', letterName);
+                    speak(letterName);
+                }
+
+            } else if (currentMode === 'compare' && currentContent === 'numbers') {
+                const correctAnswer = parseInt(currentTarget) > parseInt(secondItem) ? currentTarget : secondItem;
+                
+                if (item === correctAnswer) {
+                    score += 15;
+                    document.getElementById('score').innerText = score;
+                    
+                    const buttons = document.querySelectorAll('.item-btn');
+                    buttons.forEach(btn => {
+                        if (btn.getAttribute('data-value') === item) {
+                            btn.classList.add('success-anim');
+                        }
+                    });
+                    
+                    createConfetti();
+                    playSuccessSound();
+                    
+                    speak(`Правильно! ${correctAnswer} больше!`, () => {
+                        setTimeout(() => {
+                            buttons.forEach(btn => btn.classList.remove('success-anim'));
+                            nextTask();
+                        }, 300);
+                    });
+                } else {
+                    const buttons = document.querySelectorAll('.item-btn');
+                    buttons.forEach(btn => {
+                        if (btn.getAttribute('data-value') === item) {
+                            btn.classList.add('error-anim');
+                        }
+                    });
+                    playErrorSound();
+                    speak(`Нет, ${correctAnswer} больше.`, () => {
+                        setTimeout(() => {
+                            buttons.forEach(btn => btn.classList.remove('error-anim'));
+                        }, 300);
+                    });
+                }
+
+            } else if (currentMode === 'speed') {
+                if (item === currentTarget) {
+                    speedScore++;
+                    updateProgressBar();
+                    
+                    const buttons = document.querySelectorAll('.item-btn');
+                    buttons.forEach(btn => {
+                        if (btn.getAttribute('data-value') === item) {
+                            btn.classList.add('success-anim');
+                        }
+                    });
+                    
+                    playTone(600 + (speedScore * 50), 'triangle', 0.15);
+                    
+                    if (speedScore >= speedTarget) {
+                        endSpeedMode();
+                    } else {
+                        setTimeout(() => {
+                            buttons.forEach(btn => btn.classList.remove('success-anim'));
+                            nextTask();
+                        }, 200);
+                    }
+                } else {
+                    const buttons = document.querySelectorAll('.item-btn');
+                    buttons.forEach(btn => {
+                        if (btn.getAttribute('data-value') === item) {
+                            btn.classList.add('error-anim');
+                        }
+                    });
+                    playErrorSound();
+                    setTimeout(() => {
+                        buttons.forEach(btn => btn.classList.remove('error-anim'));
+                    }, 300);
+                }
+
+            } else {
+                if (item === currentTarget) {
+                    score += 10;
+                    document.getElementById('score').innerText = score;
+                    
+                    const buttons = document.querySelectorAll('.item-btn');
+                    buttons.forEach(btn => {
+                        if (btn.getAttribute('data-value') === item) {
+                            btn.classList.add('success-anim');
+                        }
+                    });
+                    
+                    createConfetti();
+                    playSuccessSound();
+                    
+                    speak("Молодец! Правильно!", () => {
+                        setTimeout(() => {
+                            buttons.forEach(btn => btn.classList.remove('success-anim'));
+                            nextTask();
+                        }, 300);
+                    });
+                } else {
+                    const buttons = document.querySelectorAll('.item-btn');
+                    buttons.forEach(btn => {
+                        if (btn.getAttribute('data-value') === item) {
+                            btn.classList.add('error-anim');
+                        }
+                    });
+                    playErrorSound();
+                    speak(`Нет.`, () => {
+                        setTimeout(() => {
+                            buttons.forEach(btn => btn.classList.remove('error-anim'));
+                        }, 300);
+                    });
+                }
+            }
+        }
+
+        // Load voices on page load
+        window.addEventListener('load', () => {
+            loadVoices();
+            setTimeout(loadVoices, 100);
+            setTimeout(loadVoices, 500);
+            setTimeout(loadVoices, 1000);
+        });
+    </script>
+</body>
+</html>
